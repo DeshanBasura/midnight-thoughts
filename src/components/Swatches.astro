@@ -1,0 +1,90 @@
+---
+interface Props {
+  colors: string[];
+  caption?: string;
+}
+const { colors, caption } = Astro.props;
+---
+
+<figure class="swatches">
+  <div class="row">
+    {
+      colors.map((c, i) => (
+        <button type="button" class="chip" style={`--c: ${c}; --r: ${((i * 37) % 7) - 3}deg`} data-copy={c} title={`Copy ${c}`}>
+          <span class="paint" />
+          <span class="hex mono">{c}</span>
+        </button>
+      ))
+    }
+  </div>
+  {caption && <figcaption class="hand">{caption}</figcaption>}
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.swatches .chip').forEach((chip) => {
+    chip.addEventListener('click', async () => {
+      const hex = chip.dataset.copy ?? '';
+      const label = chip.querySelector<HTMLElement>('.hex');
+      try {
+        await navigator.clipboard.writeText(hex);
+        if (label) {
+          label.textContent = 'copied!';
+          setTimeout(() => (label.textContent = hex), 1100);
+        }
+      } catch {
+        /* clipboard unavailable — the hex is visible anyway */
+      }
+    });
+  });
+</script>
+
+<style>
+  .swatches {
+    margin: 2rem 0;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .chip {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.45rem 0.45rem 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    transform: rotate(var(--r));
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+    box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.6);
+  }
+
+  .chip:hover,
+  .chip:focus-visible {
+    transform: rotate(0deg) translateY(-4px);
+  }
+
+  .paint {
+    display: block;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 0.35rem;
+    background: var(--c);
+  }
+
+  .hex {
+    font-size: 0.62rem;
+    text-align: center;
+  }
+
+  figcaption {
+    margin-top: 0.7rem;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+</style>

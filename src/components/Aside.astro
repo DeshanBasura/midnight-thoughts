@@ -1,0 +1,50 @@
+---
+/** A handwritten note scribbled in the margin. Sits beside the text on wide screens. */
+interface Props {
+  tilt?: number;
+}
+const { tilt = -2 } = Astro.props;
+---
+
+<aside class="note hand" style={`--tilt: ${tilt}deg`}>
+  <span class="arrow" aria-hidden="true">↩</span>
+  <slot />
+</aside>
+
+<style>
+  .note {
+    display: block;
+    position: relative;
+    margin: 1.2rem 0;
+    padding: 0.3rem 0 0.3rem 1.6rem;
+    font-size: 1.45rem;
+    line-height: 1.15;
+    color: var(--coral);
+    transform: rotate(var(--tilt));
+    transform-origin: left center;
+  }
+
+  .note :global(p) {
+    margin: 0;
+    color: inherit;
+  }
+
+  .arrow {
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+  }
+
+  @media (min-width: 72rem) {
+    .note {
+      float: right;
+      clear: right;
+      width: 13rem;
+      margin: -0.5rem -16rem 1rem 0;
+      padding-left: 1.4rem;
+      font-size: 1.3rem;
+    }
+  }
+</style>

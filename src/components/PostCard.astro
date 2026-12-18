@@ -1,0 +1,109 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, readingMinutes, url } from '../site';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+const { post } = Astro.props;
+const { title, description, date, time, drink, palette } = post.data;
+---
+
+<article class="card">
+  <p class="meta mono">
+    <time datetime={date.toISOString()}>{formatDate(date)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{time}</span>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes(post.body)} min</span>
+  </p>
+  <h3><a href={url(`posts/${post.id}`)}>{title}</a></h3>
+  <p class="desc">{description}</p>
+  {
+    (palette.length > 0 || drink) && (
+      <p class="foot">
+        {palette.length > 0 && (
+          <span class="dots" aria-label={`Palette: ${palette.join(', ')}`}>
+            {palette.map((c) => (
+              <span style={`background:${c}`} />
+            ))}
+          </span>
+        )}
+        {drink && <span class="drink mono">in the mug: {drink}</span>}
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .card {
+    position: relative;
+    padding: 1.4rem 0 1.5rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .meta {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  h3 {
+    font-size: 1.55rem;
+    margin: 0.35rem 0 0.4rem;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  /* Whole card is clickable via the title link. */
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card:hover h3 a {
+    color: var(--lamp);
+  }
+
+  .desc {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin: 0.8rem 0 0;
+  }
+
+  .dots {
+    display: inline-flex;
+  }
+
+  .dots span {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    margin-left: -0.3rem;
+    transition: margin 0.25s ease;
+  }
+
+  .dots span:first-child {
+    margin-left: 0;
+  }
+
+  .card:hover .dots span {
+    margin-left: 0.15rem;
+  }
+
+  .drink {
+    font-size: 0.66rem;
+  }
+</style>

@@ -1,0 +1,36 @@
+---
+interface Props {
+  /** Reveal the messages one by one, like they're being typed. */
+  animate?: boolean;
+  label?: string;
+}
+const { animate = false, label = 'Conversation' } = Astro.props;
+---
+
+<div class:list={['chat', { animate }]} role="log" aria-label={label}>
+  <slot />
+</div>
+
+<style>
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 2rem 0;
+    counter-reset: msg;
+  }
+
+  .chat.animate :global(.msg) {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    animation: msg-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
+    animation-delay: calc(var(--i, 0) * 1.15s + 0.3s);
+  }
+
+  @keyframes msg-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

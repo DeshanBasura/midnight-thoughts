@@ -1,0 +1,63 @@
+---
+interface Props {
+  from?: 'me' | 'you';
+  /** Position in an animated sequence. */
+  i?: number;
+  /** Small timestamp shown under the bubble. */
+  at?: string;
+}
+const { from = 'me', i = 0, at } = Astro.props;
+---
+
+<div class:list={['msg', from]} style={`--i: ${i}`}>
+  <div class="bubble"><slot /></div>
+  {at && <span class="at mono">{at}</span>}
+</div>
+
+<style>
+  .msg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: min(85%, 30rem);
+  }
+
+  .msg.you {
+    align-self: flex-end;
+    align-items: flex-end;
+  }
+
+  .bubble {
+    background: var(--bubble-me);
+    color: var(--ink);
+    padding: 0.55rem 0.95rem;
+    border-radius: 1.2rem 1.2rem 1.2rem 0.35rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.15);
+  }
+
+  .you .bubble {
+    background: var(--bubble-you);
+    color: var(--bubble-you-ink);
+    border-radius: 1.2rem 1.2rem 0.35rem 1.2rem;
+  }
+
+  .bubble :global(p) {
+    margin: 0;
+    color: inherit;
+  }
+
+  .bubble :global(p + p) {
+    margin-top: 0.4em;
+  }
+
+  .bubble :global(a) {
+    color: inherit;
+  }
+
+  .at {
+    margin: 0.2rem 0.6rem 0.3rem;
+    font-size: 0.65rem;
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Chat from '../components/Chat.astro';
+import Msg from '../components/Msg.astro';
+import PostCard from '../components/PostCard.astro';
+import { url } from '../site';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const latest = posts.slice(0, 5);
+
+const intro = [
+  'oh hey. you’re up too?',
+  'I’m Juno. I design interfaces during the day, and then — apparently — keep designing things at night, for nobody, for fun.',
+  'this is where the stuff I’d text you at 1am ends up. type crushes. palettes that won’t leave me alone. side projects with no business model.',
+  'pull up a chair. the kettle’s still warm.',
+];
+const typingDelay = intro.length * 1.15 + 0.3;
+---
+
+<Base>
+  <section class="wrap hello">
+    <h1 class="sr-only">still up? — a design blog</h1>
+
+    <Chat animate label="Hello from Juno">
+      {intro.map((text, i) => <Msg i={i}>{text}</Msg>)}
+    </Chat>
+
+    <div class="typing" style={`--d: ${typingDelay}s`} aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="replies" style={`--d: ${typingDelay + 0.2}s`}>
+      <p class="mono hint">tap a reply</p>
+      <a class="chip" href="#lately">what’ve you been working on?</a>
+      <a class="chip" href={url('about')}>wait, who are you?</a>
+      <a class="chip" href={url('posts')}>show me everything</a>
+    </div>
+  </section>
+
+  <section class="wrap currently" aria-labelledby="currently-title">
+    <div class="sticky">
+      <h2 id="currently-title" class="hand">currently…</h2>
+      <dl>
+        <div><dt class="mono">obsessing over</dt><dd>ink traps in tiny type</dd></div>
+        <div><dt class="mono">on repeat</dt><dd>rain sounds + a lo-fi playlist I refuse to name</dd></div>
+        <div><dt class="mono">building</dt><dd>a color picker that only does dusk</dd></div>
+        <div><dt class="mono">in the mug</dt><dd>chamomile, gone cold</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="lately" class="wrap lately" aria-labelledby="lately-title">
+    <header class="section-head">
+      <h2 id="lately-title">lately, at night</h2>
+      <a class="mono" href={url('posts')}>all the nights →</a>
+    </header>
+
+    {
+      latest.length === 0 ? (
+        <p class="empty hand">nothing yet. I keep opening the doc and then making tea instead.</p>
+      ) : (
+        latest.map((post) => <PostCard post={post} />)
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  .hello {
+    padding-top: 3.5rem;
+  }
+
+  .hello :global(.chat) {
+    margin-bottom: 0.4rem;
+  }
+
+  .hello :global(.bubble) {
+    font-size: 1.12rem;
+  }
+
+  .typing {
+    display: inline-flex;
+    gap: 0.28rem;
+    padding: 0.75rem 1rem;
+    background: var(--bubble-me);
+    border-radius: 1.2rem 1.2rem 1.2rem 0.35rem;
+    animation: typing-out 0.3s ease forwards;
+    animation-delay: var(--d);
+  }
+
+  .typing span {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: bob 1.2s ease-in-out infinite;
+  }
+
+  .typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes bob {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    30% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes typing-out {
+    to {
+      opacity: 0;
+      height: 0;
+      padding-block: 0;
+      margin: 0;
+    }
+  }
+
+  .replies {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    opacity: 0;
+    transform: translateY(6px);
+    animation: msg-in 0.5s ease forwards;
+    animation-delay: var(--d);
+  }
+
+  @keyframes msg-in {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hint {
+    width: 100%;
+    text-align: right;
+    margin: 0 0 0.1rem;
+    font-size: 0.62rem;
+  }
+
+  .chip {
+    font-size: 0.98rem;
+    text-decoration: none;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--lamp);
+    color: var(--lamp);
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .chip:hover {
+    background: var(--lamp);
+    color: var(--bg);
+    transform: translateY(-2px);
+  }
+
+  .currently {
+    margin-top: 4.5rem;
+  }
+
+  .sticky {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    padding: 1.2rem 1.4rem 1.3rem;
+    transform: rotate(-0.8deg);
+    box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.8);
+    position: relative;
+  }
+
+  .sticky::before {
+    content: '';
+    position: absolute;
+    top: -0.7rem;
+    left: 50%;
+    width: 5.5rem;
+    height: 1.4rem;
+    translate: -50% 0;
+    rotate: 2deg;
+    background: rgb(var(--lamp-rgb) / 0.28);
+    border-radius: 2px;
+  }
+
+  .sticky h2 {
+    margin: 0 0 0.6rem;
+    font-size: 1.7rem;
+    font-weight: 500;
+    color: var(--coral);
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+  }
+
+  dt {
+    text-transform: lowercase;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .lately {
+    margin-top: 4.5rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.5rem;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .section-head a {
+    text-decoration: none;
+  }
+
+  .empty {
+    font-size: 1.4rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 34rem) {
+    .hello {
+      padding-top: 2rem;
+    }
+    dl div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+</style>
